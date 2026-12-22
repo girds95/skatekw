@@ -13,8 +13,13 @@ Every drop-in skate in Kitchener, Waterloo, Cambridge and Brantford, on one page
 | Kitchener | Active Kitchener (ActiveNet) skating calendar and activity search | Times, cancellations, spots left on bookable skates |
 | Waterloo | ActiveWaterloo (ActiveNet) skate drop-in calendar and activity search | Times, spots left |
 | Cambridge | cambridge.ca public skating page (schedule + cancellation tables) | Times and posted cancellations |
-| Brantford | Not readable automatically yet (calendar.brantford.ca blocks automated requests) | Links to the City's calendar |
+| Brantford | Wayne Gretzky Sports Centre calendar (calendar.brantford.ca) | Times, from `data/brant-snapshot.json` when the live read is blocked |
+| Brant County | County of Brant skating calendar (events.brant.ca): Burford, Paris (Brant Sports Complex), St. George (Gaukel) | Times, from `data/brant-snapshot.json` when the live read is blocked |
 
 Outdoor rink hours and the neighbourhood rink lists are kept by hand in `index.html`.
 
 SkateKW is unofficial and isn't affiliated with any of these Cities.
+
+## Brantford and County of Brant snapshot
+
+calendar.brantford.ca and events.brant.ca answer HTTP 403 to cloud servers, including GitHub's. The scraper still tries them live every run, and falls back to `data/brant-snapshot.json`, which was read from the same List views in a normal browser. Sessions from the snapshot show "Checked <date>" on the site. Refresh the snapshot whenever those calendars change (new season, holiday schedules).

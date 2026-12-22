@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkateKW</title>
-<meta name="claude:search" content="SkateKW is a live drop-in skating finder for Kitchener, Waterloo, Cambridge and Brantford. Pick a day to see every public, free, noon and family skate, filter by city, activity or indoor and outdoor, save favourite rinks and see them on a map. Illustrated night-rink design with string lights, skaters, a scoreboard and a map drawn as a hockey rink.">
-<meta name="description" content="Every drop-in skate in Kitchener, Waterloo, Cambridge and Brantford, on one page.">
+<meta name="claude:search" content="SkateKW is a live drop-in skating finder for Kitchener, Waterloo, Cambridge, Brantford and Brant County (Burford, Paris, St. George). Pick a day to see every public, free, noon and family skate, filter by city, activity or indoor and outdoor, save favourite rinks and see them on a map. Illustrated night-rink design with string lights, skaters, a scoreboard and a map drawn as a hockey rink.">
+<meta name="description" content="Every drop-in skate in Kitchener, Waterloo, Cambridge, Brantford and Brant County, on one page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -153,7 +153,7 @@ footer ul{padding-left:18px}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="26" rx="16" ry="7" fill="#050a22" stroke="#9fe3ff" stroke-width="2"/><path d="M4 22v4c0 4 7 7 16 7s16-3 16-7v-4" fill="#050a22" stroke="#9fe3ff" stroke-width="2"/><path d="M10 13c6-6 14-6 20 0" fill="none" stroke="#ff3d7f" stroke-width="3" stroke-linecap="round"/><path d="M14 8c4-3 8-3 12 0" fill="none" stroke="#ffc531" stroke-width="3" stroke-linecap="round"/></svg><span>Skate<b>KW</b></span> <small>Waterloo Region &amp; Brantford drop-in skating</small></a>
+  <a class="brand" href="#" aria-label="SkateKW home"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="26" rx="16" ry="7" fill="#050a22" stroke="#9fe3ff" stroke-width="2"/><path d="M4 22v4c0 4 7 7 16 7s16-3 16-7v-4" fill="#050a22" stroke="#9fe3ff" stroke-width="2"/><path d="M10 13c6-6 14-6 20 0" fill="none" stroke="#ff3d7f" stroke-width="3" stroke-linecap="round"/><path d="M14 8c4-3 8-3 12 0" fill="none" stroke="#ffc531" stroke-width="3" stroke-linecap="round"/></svg><span>Skate<b>KW</b></span> <small>Waterloo Region &amp; Brant drop-in skating</small></a>
   <nav aria-label="Main">
     <a href="#" data-v="rinks">Rinks</a>
     <a href="#map" data-v="map">Map</a>
@@ -194,7 +194,7 @@ footer ul{padding-left:18px}
 </svg>
   <div class="wrap">
     <div>
-      <h1>Lace up.<br>Every skate in <em>KW, Cambridge</em> &amp; Brantford.</h1>
+      <h1>Lace up.<br>Every skate in <em>KW, Cambridge</em> &amp; Brant.</h1>
       <p>Live public skates, free skates, stick and puck and shinny, pulled from the cities' own calendars every 30 minutes. Pick a night and go.</p>
     </div>
     <div class="board" aria-live="polite"><small>On the ice right now</small><b id="nowN">–</b><span id="nowT">sessions across the region</span></div>
@@ -259,7 +259,7 @@ footer ul{padding-left:18px}
     <details><summary>When do the outdoor rinks open?</summary><p>Neighbourhood rinks depend on cold weather and volunteers, usually from late December to early March. Each city posts open and closed status on its own page, linked in the neighbourhood rinks section above.</p></details>
     <details><summary>What is shinny?</summary><p>Shinny is informal pick-up hockey with no teams, refs or scores. In Kitchener and Waterloo, adult shinny and pick-up hockey are booked ahead through PickupHub, not as drop-ins.</p></details>
     <details><summary>Do I need to register?</summary><p>Kitchener's free community skates and Cambridge's public skates are walk-in. Kitchener's paid family skates and Waterloo's free sponsored skates need registration ahead of time.</p></details>
-    <details><summary>Where does this information come from?</summary><p>Kitchener and Waterloo times and spots left come straight from the Cities' booking systems, and Cambridge's from its published schedule and cancellation list. SkateKW re-reads them every 30 minutes. Brantford doesn't publish times in a form we can read yet, so its rinks link to the City's calendar.</p></details>
+    <details><summary>Where does this information come from?</summary><p>Kitchener and Waterloo times and spots left come straight from the Cities' booking systems, and Cambridge's from its published schedule and cancellation list. SkateKW re-reads them every 30 minutes. Brantford's Wayne Gretzky Sports Centre and the County of Brant arenas (Burford, Paris and St. George) come from their own calendars, but those calendars block automatic reading, so their times are copied from them and marked with the date they were checked.</p></details>
   </section>
 </main>
 
@@ -289,7 +289,9 @@ const CITY = {
   Cambridge:{lat:43.3880,lng:-80.3170,
     sched:"https://www.cambridge.ca/recreation-culture/sports/public-skating/",outdoor:"https://www.cambridge.ca/recreation-culture/sports/facilities-and-sports-fields/"},
   Brantford:{lat:43.1394,lng:-80.2644,
-    sched:"https://www.brantford.ca/things-to-do/arenas-and-rinks/",outdoor:"https://www.brantford.ca/things-to-do/recreation/neighbourhood-associations/neighbourhood-ice-rinks/"}
+    sched:"https://calendar.brantford.ca/waynegretzkysportscentre/",outdoor:"https://www.brantford.ca/things-to-do/recreation/neighbourhood-associations/neighbourhood-ice-rinks/"},
+  "Brant County":{lat:43.1950,lng:-80.3820,
+    sched:"https://events.brant.ca/skating/",outdoor:"https://www.brant.ca/recreation-and-parks/recreation-activities/ice-skating/"}
 };
 
 // Approximate coordinates, good enough for distance sorting and the map.
@@ -311,8 +313,11 @@ const RINKS = [
  {id:"hespeler",name:"Hespeler Memorial Arena",city:"Cambridge",out:false,addr:"640 Ellis Rd",lat:43.4330,lng:-80.3130},
  {id:"dickson",name:"Dickson Centre",city:"Cambridge",out:false,addr:"30 Park Hill Rd W",lat:43.3640,lng:-80.3225},
  {id:"duncan",name:"Duncan McIntosh Centre",city:"Cambridge",out:false,addr:"200 Christopher Dr",lat:43.3815,lng:-80.3105},
- {id:"wgsc",name:"Wayne Gretzky Sports Centre",city:"Brantford",out:false,addr:"254 North Park St",lat:43.1565,lng:-80.2695,noTimes:true,info:"Four NHL-size rinks. Public skating $4.61 (kids 4 and under free), 55+ $4.16, adult only $1.13, parent and child $1.13, adult shinny $7.89, stick n' puck $2.25. No skate rentals, so bring your own.",link:"https://www.waynegretzkysportscentre.ca/en/arenas-and-skating/skating-rates.aspx"},
+ {id:"wgsc",name:"Wayne Gretzky Sports Centre",city:"Brantford",out:false,addr:"254 North Park St",lat:43.1565,lng:-80.2695,info:"Four NHL-size rinks. Public skating $4.61 (kids 4 and under free), 55+ $4.16, adult only $1.13, parent and child $1.13, adult shinny $7.89, stick n' puck $2.25. No skate rentals, so bring your own.",link:"https://www.waynegretzkysportscentre.ca/en/arenas-and-skating/skating-rates.aspx"},
  {id:"lionspark",name:"Lions Park Arena",city:"Brantford",out:false,addr:"20 Edge St",lat:43.1385,lng:-80.2790,noTimes:true,info:"Part of the Steve Brown Sports Complex. Runs extra public skates over the winter break."},
+ {id:"burford",name:"Burford Community Centre",city:"Brant County",out:false,addr:"14 Potter Dr, Burford",lat:43.1030,lng:-80.4270,info:"County of Brant arena. Public skate $4.75 adult, $3.25 youth, $4.00 seniors, $12.75 family of five. Parent and tot skates are free. Holiday skates are free when sponsored."},
+ {id:"bsc",name:"Brant Sports Complex",city:"Brant County",out:false,addr:"944 Powerline Rd, Paris",lat:43.1720,lng:-80.3420,info:"County of Brant arena between Paris and Brantford. Public skate $4.75 adult, $3.25 youth, $4.00 seniors. Parent and tot skates are free."},
+ {id:"gaukel",name:"Gaukel Memorial Community Centre",city:"Brant County",out:false,addr:"7 Gaukel Dr, St. George",lat:43.2450,lng:-80.2530,info:"County of Brant arena in St. George. Public skate $4.75 adult, $3.25 youth, $4.00 seniors. Parent and tot skates are free."},
  {id:"harmony",name:"Harmony Square Rink",city:"Brantford",out:true,addr:"Harmony Square, downtown Brantford",lat:43.1405,lng:-80.2640,noTimes:true,info:"Downtown outdoor rink, with the Community Skate Exchange for donated, gently used skates."}
 ];
 
@@ -394,7 +399,7 @@ function sessionsOn(date){
   if(LIVE) for(const x of LIVE.sessions){
     if(x.start.slice(0,10)!==key || !byId[x.rink]) continue;
     out.push({r:x.rink,t:x.type,s:x.start.slice(11,16),e:x.end.slice(11,16),p:x.price||"",n:[x.pad,x.note].filter(Boolean).join(". "),
-      rink:byId[x.rink],live:true,spots:x.spots,cap:x.capacity,cancelled:!!x.cancelled,url:x.url,register:!!x.register,title:x.title});
+      rink:byId[x.rink],live:true,snapshot:x.snapshot,spots:x.spots,cap:x.capacity,cancelled:!!x.cancelled,url:x.url,register:!!x.register,title:x.title});
   }
   for(const x of S){
     if(LIVE && LIVE.cities.has(byId[x.r].city) && !byId[x.r].out) continue;
@@ -458,7 +463,7 @@ function rowHTML(x, date){
   return `<div class="row${past||x.cancelled?" past":""}" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}, ${fmt(x.s)}">
     <div class="time">${fmt(x.s)}<small>to ${fmt(x.e)}</small></div>
     <div><h3>${esc(r.name)}</h3>
-      <div class="meta"><span class="tag${free?" free":""}">${esc(x.t)}</span>${live?'<span class="tag now">On now</span>':""}${past?'<span class="tag past">Done for today</span>':""}${x.cancelled?'<span class="tag full">Cancelled</span>':""}${x.spots===0?'<span class="tag full">Full</span>':x.spots!=null?`<span class="tag spots">${x.spots} of ${x.cap} spots left</span>`:""}${x.register&&!x.cancelled?'<span class="tag">Register ahead</span>':""}<span>${esc(r.city)}</span><span>${esc(x.p)}</span>${dist}${x.n?`<span>${esc(x.n)}</span>`:""}</div></div>
+      <div class="meta"><span class="tag${free?" free":""}">${esc(x.t)}</span>${live?'<span class="tag now">On now</span>':""}${past?'<span class="tag past">Done for today</span>':""}${x.cancelled?'<span class="tag full">Cancelled</span>':""}${x.spots===0?'<span class="tag full">Full</span>':x.spots!=null?`<span class="tag spots">${x.spots} of ${x.cap} spots left</span>`:""}${x.register&&!x.cancelled?'<span class="tag">Register ahead</span>':""}${x.snapshot?`<span title="This City's calendar blocks automatic reading, so these times were copied from it by hand">Checked ${esc(shortDate(x.snapshot))}</span>`:""}<span>${esc(r.city)}</span><span>${esc(x.p)}</span>${dist}${x.n?`<span>${esc(x.n)}</span>`:""}</div></div>
     <button type="button" class="star" data-save="${r.id}" aria-pressed="${st.saved.has(r.id)}" aria-label="Save ${esc(r.name)}">${st.saved.has(r.id)?"♥":"♡"}</button>
   </div>`;
 }
@@ -504,7 +509,7 @@ function drawSaved(date){
 /* ---------- Map (drawn locally, no tiles) ---------- */
 function drawMap(date){
   const box=$("mapbox"), W=Math.max(320,box.clientWidth||900), tall=W<600, H=Math.round(W*(tall?1.5:.62));
-  const lat0=43.12,lat1=43.535,lng0=-80.57,lng1=-80.24, padd=Math.round(W*.07);
+  const lat0=43.08,lat1=43.535,lng0=-80.57,lng1=-80.23, padd=Math.round(W*.07);
   const sx = lng=>padd+(lng-lng0)/(lng1-lng0)*(W-2*padd), sy = lat=>padd+(lat1-lat)/(lat1-lat0)*(H-2*padd);
   const active = new Set(sessionsOn(date).filter(x=>!x.cancelled).map(x=>x.r));
   const R=Math.min(W,H)*.16;
@@ -581,6 +586,7 @@ function route(){
   if(["all","neighbourhood","faq"].includes(h)) $(h)?.scrollIntoView();
 }
 addEventListener("hashchange",route);
+function shortDate(iso){const d=new Date(iso);return `${MN[d.getMonth()]} ${d.getDate()}`;}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);return m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;}
 async function loadLive(){
   try{

@@ -3,7 +3,7 @@
 // Run: node scraper/scrape.mjs  (Node 18+, no dependencies)
 // Meant to run every 30 minutes from a scheduled GitHub Action.
 
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,9 +25,10 @@ const inWindow = ymd => ymd >= TODAY && ymd <= LAST;
 function classify(title) {
   const t = title.toLowerCase();
   if (/roller|lesson|learn to|power ?skat|camp|figure/.test(t)) return null;
+  if (/homeschool/.test(t)) return "Homeschool skate";
   if (/shinny|pick-?up hockey/.test(t)) return "Shinny";
-  if (/stick (and|&|n) puck/.test(t)) return "Stick and puck";
-  if (/parent|tot|child skate/.test(t)) return "Parent and child";
+  if (/stick\s*(and|&|n'?)\s*puck/.test(t)) return "Stick and puck";
+  if (/parent|tot\b|child skate/.test(t)) return "Parent and child";
   if (/family/.test(t)) return "Family skate";
   if (/50\+|55\+|senior|older adult/.test(t)) return "50+ skate";
   if (/adult/.test(t)) return "Adult skate";
@@ -231,7 +232,7 @@ function add(city, list, extra = {}) {
   for (const s of list) {
     if (!inWindow(s.start.slice(0, 10))) continue;
     let type = s.type || classify(s.title); if (!type) continue;
-    if (/beginner/i.test(s.title)) type = "Public skate";
+    if (/beginner/i.test(s.title)) type = "Beginner skate";
     const rink = rinkId(s.center) || rinkId(s.facility || ""); if (!rink) continue;
     const pad = (s.facility || "").replace(/^.*? - /, "").replace(s.center, "").trim();
     const item = { city, rink, type, title: s.title.replace(/\s+/g, " ").trim(), start: s.start, end: s.end, price: s.free ? "Free" : (s.price || ""),
@@ -255,12 +256,22 @@ await source("Kitchener", "Stick and puck", async () => add("Kitchener", await a
 await source("Waterloo", "Bookable skates", async () => add("Waterloo", await anActivities("activewaterloo", "skate"), { register: true }));
 await source("Waterloo", "Stick and puck", async () => add("Waterloo", await anActivities("activewaterloo", "stick"), { register: true }));
 await source("Cambridge", "Public skating page", async () => add("Cambridge", await cambridge()));
-await source("Brantford", "Wayne Gretzky Sports Centre calendar", async () => add("Brantford",
-  (await esCalendar("https://calendar.brantford.ca/waynegretzkysportscentre", "&Skating%20Schedules=on&Skating%20Schedules=Adult%20Skate&Skating%20Schedules=Parent%20and%20Child%20Skate&Skating%20Schedules=Public%20Skate&Skating%20Schedules=Stick%20n%20Puck"))
-    .map(e => ({ ...e, price: WGSC_PRICES[classify(e.title)] || "" }))));
-await source("Brant County", "County skating calendar", async () => add("Brant County",
-  (await esCalendar("https://events.brant.ca/skating", ""))
-    .map(e => ({ ...e, price: /holiday/i.test(e.title) ? "See County page" : (BRANT_PRICES[classify(e.title)] || "") }))));
+// Brantford's calendars refuse requests from cloud servers (HTTP 403), so when the live read fails
+// we fall back to data/brant-snapshot.json, which is read from the same calendars in a normal browser.
+const SNAP = JSON.parse(readFileSync(join(dirname(OUT), "brant-snapshot.json"), "utf8"));
+const wgscPrice = e => ({ ...e, price: WGSC_PRICES[classify(e.title)] || "" });
+const countyPrice = e => ({ ...e, price: /holiday/i.test(e.title) ? "See County page" : (BRANT_PRICES[/beginner/i.test(e.title) ? "Public skate" : classify(e.title)] || "") });
+async function brantSource(city, name, live, snap, price) {
+  try { const n = add(city, (await live()).map(price)); sources.push({ city, name, ok: true, count: n }); }
+  catch (e) {
+    const n = add(city, snap.sessions.map(x => ({ ...x, url: snap.source })).map(price), { snapshot: SNAP.checked });
+    sources.push({ city, name, ok: true, count: n, snapshot: SNAP.checked, liveError: String(e.message || e) });
+  }
+}
+await brantSource("Brantford", "Wayne Gretzky Sports Centre calendar",
+  () => esCalendar("https://calendar.brantford.ca/waynegretzkysportscentre", "&Skating%20Schedules=on&Skating%20Schedules=Adult%20Skate&Skating%20Schedules=Parent%20and%20Child%20Skate&Skating%20Schedules=Public%20Skate&Skating%20Schedules=Stick%20n%20Puck"),
+  SNAP.wgsc, wgscPrice);
+await brantSource("Brant County", "County of Brant skating calendar", () => esCalendar("https://events.brant.ca/skating", ""), SNAP.county, countyPrice);
 
 sessions.sort((a, b) => a.start.localeCompare(b.start) || a.rink.localeCompare(b.rink));
 for (const s of sessions) for (const k of Object.keys(s)) if (s[k] === undefined) delete s[k];
