@@ -178,11 +178,41 @@ async function cambridge() {
   return out;
 }
 
+/* ---------- eSolutions calendars (Brantford's Gretzky Centre, County of Brant) ---------- */
+// Both list views embed the printable list as a JSON string passed to frameDoc.write(...).
+const mmdd = ymd => `${ymd.slice(5, 7)}/${ymd.slice(8, 10)}/${ymd.slice(0, 4)}`;
+async function esCalendar(base, query) {
+  const url = `${base}/List?StartDate=${encodeURIComponent(mmdd(TODAY))}&EndDate=${encodeURIComponent(mmdd(LAST))}${query || ""}`;
+  const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; SkateKW/1.0; +https://skatekw.com)", Accept: "text/html" } });
+  if (!r.ok) throw new Error(`${base}: HTTP ${r.status}`);
+  const page = await r.text();
+  const m = /frameDoc\.write\(("(?:[^"\\]|\\.)*")\);/.exec(page);
+  if (!m) throw new Error(`${base}: list not found`);
+  const html = JSON.parse(m[1]);
+  const out = [];
+  let year = TODAY.slice(0, 4);
+  for (const part of html.split(/<tr/i)) {
+    const h2 = /<h2>[^<]*?(\d{4})<\/h2>/i.exec(part); if (h2) { year = h2[1]; continue; }
+    const title = /class="event-title">([\s\S]*?)<\/h3>/i.exec(part); if (!title) continue;
+    const when = /Date and Time:\s*<\/span>\s*([^<]+)/i.exec(part); if (!when) continue;
+    const addr = /id="p_Address">[\s\S]*?<\/span>\s*([^<]+)/i.exec(part);
+    const w = /([A-Za-z]+)\s+(\d{1,2})\s+(.+?)\s+-\s+(.+)$/.exec(when[1].replace(/\s+/g, " ").trim().replace(/^[A-Za-z]+,\s*/, ""));
+    if (!w) continue;
+    const d = mkDate(MONTHS[w[1].slice(0, 3).toLowerCase()], +w[2], year);
+    const st = to24(w[3]), en = to24(w[4]); if (!st || !en) continue;
+    out.push({ center: strip(addr ? addr[1] : ""), title: strip(title[1]), start: `${d}T${st}`, end: `${d}T${en}`, url: `${base}/List?StartDate=${mmdd(d)}&EndDate=${mmdd(d)}` });
+  }
+  return out;
+}
+const BRANT_PRICES = { "Adult skate": "$3.00", "Public skate": "$3.25–$4.75", "Parent and child": "Free" };
+const WGSC_PRICES = { "Public skate": "$4.61", "Adult skate": "$1.13", "Parent and child": "$1.13", "Stick and puck": "$2.25", "Shinny": "$7.89" };
+
 /* ---------- rink matching ---------- */
 const RINK_MATCH = [
   [/activa/i, "activa"], [/kmac|kiwanis|kinsmen|dom cardillo|\baud\b/i, "aud"], [/mclaren/i, "mclaren"], [/grand river arena/i, "grandriver"],
   [/^lions arena/i, "lions"], [/sportsworld/i, "sportsworld"],
   [/rim park/i, "rim"], [/mccormick/i, "amcc"], [/wmrc|memorial rec/i, "wmrc"],
+  [/254 north park/i, "wgsc"], [/14 potter|burford/i, "burford"], [/944 powerline|brant sports complex/i, "bsc"], [/gaukel/i, "gaukel"],
   [/galt/i, "galt"], [/preston/i, "preston"], [/hespeler/i, "hespeler"], [/dickson/i, "dickson"], [/duncan/i, "duncan"],
 ];
 const rinkId = name => (RINK_MATCH.find(([re]) => re.test(name)) || [])[1] || null;
@@ -200,7 +230,8 @@ function add(city, list, extra = {}) {
   let n = 0;
   for (const s of list) {
     if (!inWindow(s.start.slice(0, 10))) continue;
-    const type = s.type || classify(s.title); if (!type) continue;
+    let type = s.type || classify(s.title); if (!type) continue;
+    if (/beginner/i.test(s.title)) type = "Public skate";
     const rink = rinkId(s.center) || rinkId(s.facility || ""); if (!rink) continue;
     const pad = (s.facility || "").replace(/^.*? - /, "").replace(s.center, "").trim();
     const item = { city, rink, type, title: s.title.replace(/\s+/g, " ").trim(), start: s.start, end: s.end, price: s.free ? "Free" : (s.price || ""),
@@ -224,6 +255,12 @@ await source("Kitchener", "Stick and puck", async () => add("Kitchener", await a
 await source("Waterloo", "Bookable skates", async () => add("Waterloo", await anActivities("activewaterloo", "skate"), { register: true }));
 await source("Waterloo", "Stick and puck", async () => add("Waterloo", await anActivities("activewaterloo", "stick"), { register: true }));
 await source("Cambridge", "Public skating page", async () => add("Cambridge", await cambridge()));
+await source("Brantford", "Wayne Gretzky Sports Centre calendar", async () => add("Brantford",
+  (await esCalendar("https://calendar.brantford.ca/waynegretzkysportscentre", "&Skating%20Schedules=on&Skating%20Schedules=Adult%20Skate&Skating%20Schedules=Parent%20and%20Child%20Skate&Skating%20Schedules=Public%20Skate&Skating%20Schedules=Stick%20n%20Puck"))
+    .map(e => ({ ...e, price: WGSC_PRICES[classify(e.title)] || "" }))));
+await source("Brant County", "County skating calendar", async () => add("Brant County",
+  (await esCalendar("https://events.brant.ca/skating", ""))
+    .map(e => ({ ...e, price: /holiday/i.test(e.title) ? "See County page" : (BRANT_PRICES[classify(e.title)] || "") }))));
 
 sessions.sort((a, b) => a.start.localeCompare(b.start) || a.rink.localeCompare(b.rink));
 for (const s of sessions) for (const k of Object.keys(s)) if (s[k] === undefined) delete s[k];
