@@ -34,9 +34,14 @@ jobs:
           git add data/live.json
           git diff --cached --quiet || git commit -m "Update live schedules"
           git push
+      # Deploy steps keep going quietly until GitHub Pages is switched on in Settings > Pages.
       - uses: actions/configure-pages@v5
+        continue-on-error: true
+        id: pages
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outcome == 'success'
         with:
           path: .
       - id: deploy
+        if: steps.pages.outcome == 'success'
         uses: actions/deploy-pages@v4
