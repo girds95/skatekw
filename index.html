@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkateKW</title>
+<meta name="claude:search" content="SkateKW is a drop-in skating finder for Kitchener, Waterloo, Cambridge and Brantford. Pick a day to see every public, free, noon and family skate, filter by city, activity or indoor and outdoor, save favourite rinks and see them on a map. Ice-blue and ink design with hot pink accents, like a city rink schedule board.">
+<meta name="description" content="Every drop-in skate in Kitchener, Waterloo, Cambridge and Brantford, on one page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b3142);--ink:light-dark(#06222e,#e4f4fa);
+--soft:light-dark(#4a6773,#9bbcc9);--line:light-dark(#b9dbe7,#174a5e);--hot:#ff2e7e;--hotink:light-dark(#c8105a,#ff6fa5);
+--deep:#06222e;--ice:#dff1f7;--chip:light-dark(#c9e7f1,#123c4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+a{color:var(--hotink)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+html{scroll-padding-top:72px}
+
+header{background:var(--deep);color:var(--ice);position:sticky;top:0;z-index:20}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.brand{font-size:24px;color:var(--ice);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand b{color:var(--hot)}
+.brand small{font:500 13px Inter,sans-serif;color:#9bbcc9}
+nav{margin-left:auto;display:flex;gap:4px}
+nav a{color:var(--ice);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--hot);color:#fff}
+
+.hero{background:var(--deep);color:var(--ice);padding:28px 0 0;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(32px,5.4vw,52px);max-width:15ch}
+.hero p{color:#b6d3de;max-width:58ch;margin:12px 0 0}
+.ice{position:absolute;right:-40px;top:-10px;width:min(520px,60vw);opacity:.9;pointer-events:none}
+.days{display:flex;gap:8px;padding:22px 0 18px;overflow-x:auto;scroll-snap-type:x mandatory}
+.days{scrollbar-width:none}.days::-webkit-scrollbar{display:none}
+.days button{flex:none;scroll-snap-align:start;border:1.5px solid #2b5d70;background:transparent;color:var(--ice);border-radius:14px;padding:8px 14px;min-width:74px;min-height:56px;cursor:pointer;text-align:left}
+.days button b{display:block;font:700 18px "Space Grotesk",sans-serif}
+.days button span{font-size:13px;color:#9bbcc9}
+.days button[aria-pressed=true]{background:var(--ice);color:var(--deep);border-color:var(--ice)}
+.days button[aria-pressed=true] span{color:#4a6773}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar select{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;min-height:44px;font-size:16px}
+.bar .grow{flex:1}
+.count{color:var(--soft);font-size:14px;margin:0 0 10px}
+
+.list{display:grid;gap:8px;padding-bottom:24px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer}
+.row:hover{border-color:var(--hot)}
+.time{font:700 18px "Space Grotesk",sans-serif;line-height:1.15}
+.time small{display:block;font:500 13px Inter,sans-serif;color:var(--soft)}
+.row h3{font-size:18px}
+.meta{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--ink)}
+.tag.free{background:var(--hot);color:#fff}
+.tag.now{background:#ffd23f;color:#06222e}
+.tag.past{opacity:.55}
+.tag.full{background:#5a1430;color:#fff}
+.tag.spots{background:#d6f5e3;color:#0b4a2b}
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin:0 0 10px}
+.live i{width:10px;height:10px;border-radius:50%;background:#2bd67b;box-shadow:0 0 0 4px rgb(43 214 123/.25)}
+.live.off i{background:#9bbcc9;box-shadow:none}
+.row.past{opacity:.6}
+.star{border:0;background:transparent;font-size:24px;line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer;color:var(--soft)}
+.star[aria-pressed=true]{color:var(--hot)}
+.note{background:var(--card);border-left:4px solid var(--hot);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 12px}
+.empty{padding:30px;text-align:center;color:var(--soft);background:var(--card);border-radius:16px;border:1px dashed var(--line)}
+h2.sec{font-size:clamp(24px,3vw,32px);margin:34px 0 12px}
+.also{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.also button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.also button b{display:block}
+.also button span{font-size:14px;color:var(--soft)}
+
+#mapv svg{width:100%;height:auto;display:block;background:var(--card);border-radius:18px;border:1px solid var(--line)}
+.pin{cursor:pointer}
+.pin circle{stroke:var(--card);stroke-width:2}
+.pin text{font:600 11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.citylab{font:700 22px "Space Grotesk",sans-serif;fill:var(--soft);opacity:.55}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:10px 0 24px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.nb{columns:2 260px;gap:24px;font-size:15px}
+.nb h3{font-size:20px;margin:18px 0 6px;break-after:avoid}
+.nb li{break-inside:avoid;margin-bottom:3px}
+.nb ul{padding-left:18px;margin:0}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-bottom:8px}
+summary{font-weight:600;cursor:pointer;padding:10px 0;min-height:44px;display:flex;align-items:center}
+details p{margin:0 0 12px;color:var(--soft)}
+
+dialog{border:0;border-radius:20px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(6 34 46/.6)}
+.dhead{background:var(--deep);color:var(--ice);padding:20px 22px 18px;position:relative}
+.dhead h2{font-size:28px;padding-right:50px}
+.dhead p{margin:6px 0 0;color:#b6d3de;font-size:15px}
+.dbody{padding:16px 22px 22px}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:#174a5e;color:#fff;font-size:22px;cursor:pointer}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--hot);color:#fff;text-decoration:none;font-weight:600;border:0;cursor:pointer}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.wk{display:grid;gap:4px;margin:8px 0 0}
+.wk div{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.wk b{font-family:"Space Grotesk",sans-serif}
+
+footer{background:var(--deep);color:#9bbcc9;padding:30px 0 40px;margin-top:40px;font-size:14px}
+footer a{color:var(--ice)}
+footer .brand{font-size:20px;margin-bottom:8px}
+footer ul{padding-left:18px}
+[hidden]{display:none!important}
+@media(max-width:600px){.ice{display:none}.row{grid-template-columns:86px minmax(0,1fr) 44px;gap:10px;padding:10px}.time{font-size:16px}nav a{padding:10px 10px}.brand small{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.row{transition:border-color .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#">Skate<b>KW</b> <small>Waterloo Region &amp; Brantford drop-in skating</small></a>
+  <nav aria-label="Main">
+    <a href="#" data-v="rinks">Rinks</a>
+    <a href="#map" data-v="map">Map</a>
+    <a href="#saved" data-v="saved">Saved</a>
+  </nav>
+</div></header>
+
+<section class="hero" id="hero">
+  <svg class="ice" viewBox="0 0 400 300" aria-hidden="true">
+    <g fill="none" stroke="#3fa9c9" stroke-width="2" opacity=".55">
+      <path d="M30 220c60-90 150-120 260-70s110 10 90-40"/>
+      <path d="M60 250c70-70 160-80 230-40"/>
+      <path d="M110 70c40 40 120 50 200 20"/>
+    </g>
+    <g fill="none" stroke="#ff2e7e" stroke-width="3" stroke-linecap="round">
+      <path d="M40 160c90-60 190-60 300 0"/>
+    </g>
+    <g transform="translate(220 40)" fill="#dff1f7">
+      <path d="M20 10h40l8 70h28c10 0 16 8 16 16v8H6l4-24z" fill="#dff1f7"/>
+      <rect x="0" y="112" width="130" height="6" rx="3" fill="#ff2e7e"/>
+      <path d="M14 104v8M120 104v8" stroke="#ff2e7e" stroke-width="4"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <h1>Every drop-in skate in KW, Cambridge and Brantford.</h1>
+    <p>Pick a day, then narrow it down by city or activity. Free skates, noon skates, family skates and outdoor rinks, all from the cities' own schedules.</p>
+    <div class="days" id="days" role="group" aria-label="Pick a day"></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section id="rinksv">
+    <div class="bar" role="group" aria-label="Filters">
+      <div id="cities" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <select id="act" aria-label="Activity"></select>
+      <select id="where" aria-label="Indoor or outdoor">
+        <option value="">Indoor + outdoor</option><option value="in">Indoor arenas</option><option value="out">Outdoor rinks</option>
+      </select>
+      <label class="grow"></label>
+      <select id="near" aria-label="Sort by distance from">
+        <option value="">Sort by time</option>
+        <option value="me">Near me</option>
+        <option value="Kitchener">Near downtown Kitchener</option>
+        <option value="Waterloo">Near Uptown Waterloo</option>
+        <option value="Cambridge">Near Cambridge</option>
+        <option value="Brantford">Near downtown Brantford</option>
+      </select>
+    </div>
+    <div id="holiday"></div>
+    <p class="live off" id="livebar"></p>
+    <p class="count" id="count"></p>
+    <div class="list" id="list"></div>
+    <h2 class="sec">Also worth checking</h2>
+    <p class="count">These arenas run public skating, but their times are only on the City's booking calendar. Tap one for the link.</p>
+    <div class="also" id="also"></div>
+  </section>
+
+  <section id="mapv" hidden>
+    <h2 class="sec">Rink map</h2>
+    <p class="count">Tap a pin for times and directions. Neighbourhood rinks are listed below the map.</p>
+    <div id="mapbox"></div>
+    <div class="legend"><span><i style="background:#06222e;border:1px solid #9bbcc9"></i>Indoor arena</span><span><i style="background:#ff2e7e"></i>Outdoor rink</span><span><i style="background:#ffd23f"></i>Skating on the day you picked</span></div>
+  </section>
+
+  <section id="savedv" hidden>
+    <h2 class="sec">Saved rinks</h2>
+    <p class="count">Tap the heart on any rink to keep it here. Saved rinks stay on this device.</p>
+    <div class="list" id="savedlist"></div>
+  </section>
+
+  <section id="allv">
+    <h2 class="sec" id="all">All rinks, A to Z</h2>
+    <div class="scroll">
+    <table class="stack"><thead><tr><th>Rink</th><th>City</th><th>Type</th><th>Address</th></tr></thead><tbody id="atoz"></tbody></table>
+    </div>
+
+    <h2 class="sec" id="neighbourhood">Neighbourhood rinks</h2>
+    <p class="count">Volunteer-flooded park rinks. They open when it's cold enough and close when it isn't, so check the City's status page before you go.</p>
+    <div class="nb" id="nb"></div>
+
+    <h2 class="sec" id="faq">Questions</h2>
+    <details><summary>What does "spots left" mean?</summary><p>Some sessions cap how many people can skate, and you book a spot ahead. The count is how many spots are still open as of the last update. Walk-in sessions don't show a count.</p></details>
+    <details><summary>Is drop-in skating free?</summary><p>Some of it. Kitchener's community skates are free with no registration. Cambridge public, noon and 50+ skates are $3.50 cash. Waterloo charges $5.25 to $7 a visit, and Brantford's Wayne Gretzky Sports Centre charges $4.61 for public skating. Outdoor rinks are free.</p></details>
+    <details><summary>Where can I skate right now?</summary><p>Pick today at the top. Sessions on now are marked "On now", and finished ones fade out. The outdoor rinks at Carl Zehr Square and Victoria Park in Kitchener are open into the evening when the weather allows.</p></details>
+    <details><summary>When do the outdoor rinks open?</summary><p>Neighbourhood rinks depend on cold weather and volunteers, usually from late December to early March. Each city posts open and closed status on its own page, linked in the neighbourhood rinks section above.</p></details>
+    <details><summary>What is shinny?</summary><p>Shinny is informal pick-up hockey with no teams, refs or scores. In Kitchener and Waterloo, adult shinny and pick-up hockey are booked ahead through PickupHub, not as drop-ins.</p></details>
+    <details><summary>Do I need to register?</summary><p>Kitchener's free community skates and Cambridge's public skates are walk-in. Kitchener's paid family skates and Waterloo's free sponsored skates need registration ahead of time.</p></details>
+    <details><summary>Where does this information come from?</summary><p>Kitchener and Waterloo times and spots left come straight from the Cities' booking systems, and Cambridge's from its published schedule and cancellation list. SkateKW re-reads them every 30 minutes. Brantford doesn't publish times in a form we can read yet, so its rinks link to the City's calendar.</p></details>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dtitle"><div id="dcontent"></div></dialog>
+
+<footer><div class="wrap">
+  <div class="brand">Skate<b style="color:#ff2e7e">KW</b></div>
+  <p>SkateKW is an unofficial guide and isn't affiliated with the Cities of Kitchener, Waterloo, Cambridge or Brantford. Times can change without notice. Check with the City before you head out.</p>
+  <p>Schedules come from:</p>
+  <ul>
+    <li><a href="https://www.theaud.ca/SkatingSchedule">City of Kitchener skating schedule</a> and <a href="https://www.kitchener.ca/skating">outdoor rinks</a></li>
+    <li><a href="https://www.waterloo.ca/recreation-and-sports/skating-rinks-and-arenas/public-skating/">City of Waterloo public skating</a> and <a href="https://www.waterloo.ca/en/things-to-do/arenas-and-outdoor-rinks.aspx">outdoor rinks</a></li>
+    <li><a href="https://www.cambridge.ca/recreation-culture/sports/public-skating/">City of Cambridge public skating</a></li>
+    <li><a href="https://www.brantford.ca/things-to-do/arenas-and-rinks/">City of Brantford arenas and rinks</a> and <a href="https://www.waynegretzkysportscentre.ca/en/arenas-and-skating/skating-rates.aspx">Wayne Gretzky Sports Centre rates</a></li>
+  </ul>
+  <p><a href="#">Rinks</a> · <a href="#map">Map</a> · <a href="#saved">Saved</a> · <a href="#all">All rinks</a> · <a href="#faq">FAQ</a></p>
+</div></footer>
+
+<script>
+{
+/* ---------- Data ---------- */
+const CITY = {
+  Kitchener:{lat:43.4516,lng:-80.4925,
+    sched:"https://www.theaud.ca/SkatingSchedule",outdoor:"https://www.kitchener.ca/outdoorrinks"},
+  Waterloo:{lat:43.4643,lng:-80.5204,
+    sched:"https://www.waterloo.ca/recreation-and-sports/skating-rinks-and-arenas/public-skating/",outdoor:"https://www.waterloo.ca/en/things-to-do/arenas-and-outdoor-rinks.aspx"},
+  Cambridge:{lat:43.3880,lng:-80.3170,
+    sched:"https://www.cambridge.ca/recreation-culture/sports/public-skating/",outdoor:"https://www.cambridge.ca/recreation-culture/sports/facilities-and-sports-fields/"},
+  Brantford:{lat:43.1394,lng:-80.2644,
+    sched:"https://www.brantford.ca/things-to-do/arenas-and-rinks/",outdoor:"https://www.brantford.ca/things-to-do/recreation/neighbourhood-associations/neighbourhood-ice-rinks/"}
+};
+
+// Approximate coordinates, good enough for distance sorting and the map.
+const RINKS = [
+ {id:"activa",name:"Activa Sportsplex",city:"Kitchener",out:false,addr:"135 Lennox Lewis Way",lat:43.4205,lng:-80.4330,info:"Two pads: Tom Graham Arena and Patrick J. Doherty (PJD) Arena. Pick-up hockey is booked through PickupHub."},
+ {id:"aud",name:"The Aud (Kiwanis + Kinsmen)",city:"Kitchener",out:false,addr:"400 East Ave",lat:43.4560,lng:-80.4672,info:"Home of the Rangers. Community skates run on the Kiwanis and Kinsmen pads."},
+ {id:"mclaren",name:"Don McLaren Arena",city:"Kitchener",out:false,addr:"61 Green St",lat:43.4440,lng:-80.5010},
+ {id:"grandriver",name:"Grand River Arena",city:"Kitchener",out:false,addr:"555 Heritage Dr",lat:43.4790,lng:-80.4560},
+ {id:"lions",name:"Lions Arena",city:"Kitchener",out:false,addr:"20 Rittenhouse Rd",lat:43.4180,lng:-80.4740},
+ {id:"sportsworld",name:"Sportsworld Arena",city:"Kitchener",out:false,addr:"35 Sportsworld Crossing Rd",lat:43.4105,lng:-80.3950},
+ {id:"zehr",name:"Carl Zehr Square Rink",city:"Kitchener",out:true,addr:"200 King St W (City Hall)",lat:43.4507,lng:-80.4930,info:"Refrigerated rink at City Hall. Changerooms open 9 a.m. to 10 p.m. Skate rentals on site, and free skate loans from Kitchener Central Library (85 Queen St N)."},
+ {id:"victoria",name:"Victoria Park Rink",city:"Kitchener",out:true,addr:"Victoria Park, near 40 Jubilee Dr",lat:43.4470,lng:-80.5005,info:"Weather dependent. Public washroom next to the rink."},
+ {id:"rim",name:"RIM Park Manulife Sportsplex",city:"Waterloo",out:false,addr:"2001 University Ave E",lat:43.5185,lng:-80.4660,noTimes:true,info:"Public, parent and child, and adult skating. Adult shinny and stick and puck are booked through ActiveWaterloo or PickupHub. Fees: child/youth $5.25, adult $7.00, senior $5.25, family $15.80, parent and child $6.80."},
+ {id:"amcc",name:"Albert McCormick Community Centre",city:"Waterloo",out:false,addr:"500 Parkside Dr",lat:43.4985,lng:-80.5440,noTimes:true,info:"Public, parent and child, and adult skating. Fees: child/youth $5.25, adult $7.00, senior $5.25, family $15.80."},
+ {id:"wmrc",name:"Waterloo Memorial Recreation Complex",city:"Waterloo",out:false,addr:"101 Father David Bauer Dr",lat:43.4605,lng:-80.5320,noTimes:true,info:"Public, parent and child, and adult skating. Fees: child/youth $5.25, adult $7.00, senior $5.25, family $15.80."},
+ {id:"wps",name:"Waterloo Public Square Rink",city:"Waterloo",out:true,addr:"75 King St S",lat:43.4646,lng:-80.5226,noTimes:true,info:"Uptown outdoor rink. The City listed it as closed last season and due back for winter 2026/2027, so check its status before you go."},
+ {id:"galt",name:"Galt Arena Gardens",city:"Cambridge",out:false,addr:"98 Shade St",lat:43.3560,lng:-80.3110},
+ {id:"preston",name:"Preston Memorial Auditorium",city:"Cambridge",out:false,addr:"1458 Hamilton St",lat:43.3985,lng:-80.3520,info:"Two rinks, North and South."},
+ {id:"hespeler",name:"Hespeler Memorial Arena",city:"Cambridge",out:false,addr:"640 Ellis Rd",lat:43.4330,lng:-80.3130},
+ {id:"dickson",name:"Dickson Centre",city:"Cambridge",out:false,addr:"30 Park Hill Rd W",lat:43.3640,lng:-80.3225},
+ {id:"duncan",name:"Duncan McIntosh Centre",city:"Cambridge",out:false,addr:"200 Christopher Dr",lat:43.3815,lng:-80.3105},
+ {id:"wgsc",name:"Wayne Gretzky Sports Centre",city:"Brantford",out:false,addr:"254 North Park St",lat:43.1565,lng:-80.2695,noTimes:true,info:"Four NHL-size rinks. Public skating $4.61 (kids 4 and under free), 55+ $4.16, adult only $1.13, parent and child $1.13, adult shinny $7.89, stick n' puck $2.25. No skate rentals, so bring your own.",link:"https://www.waynegretzkysportscentre.ca/en/arenas-and-skating/skating-rates.aspx"},
+ {id:"lionspark",name:"Lions Park Arena",city:"Brantford",out:false,addr:"20 Edge St",lat:43.1385,lng:-80.2790,noTimes:true,info:"Part of the Steve Brown Sports Complex. Runs extra public skates over the winter break."},
+ {id:"harmony",name:"Harmony Square Rink",city:"Brantford",out:true,addr:"Harmony Square, downtown Brantford",lat:43.1405,lng:-80.2640,noTimes:true,info:"Downtown outdoor rink, with the Community Skate Exchange for donated, gently used skates."}
+];
+
+// Sessions. days: 0=Sun..6=Sat. Dates are inclusive. skip = cancelled dates.
+const KFREE = "Free community skate";
+const S = [
+ // Kitchener free community skates (no registration)
+ {r:"aud",t:KFREE,d:[1],s:"10:30",e:"11:20",from:"2026-10-19",to:"2027-03-01",skip:["2026-12-28","2027-02-15"],p:"Free",n:"Kiwanis pad"},
+ {r:"activa",t:KFREE,d:[1],s:"15:15",e:"16:35",from:"2026-09-14",to:"2027-06-28",skip:["2026-12-28"],p:"Free",n:"Tom Graham pad"},
+ {r:"aud",t:KFREE,d:[2],s:"10:00",e:"10:50",from:"2026-10-06",to:"2027-03-02",skip:["2026-12-29"],p:"Free",n:"Kinsmen pad"},
+ {r:"mclaren",t:KFREE,d:[2],s:"16:00",e:"16:50",from:"2026-09-15",to:"2027-03-23",p:"Free"},
+ {r:"grandriver",t:KFREE,d:[2],s:"16:00",e:"16:50",from:"2026-10-06",to:"2027-03-23",skip:["2026-12-29"],p:"Free"},
+ {r:"grandriver",t:KFREE,d:[3],s:"11:00",e:"12:50",from:"2026-10-07",to:"2027-03-24",p:"Free"},
+ {r:"activa",t:KFREE,d:[3],s:"14:45",e:"16:05",from:"2026-09-09",to:"2027-06-30",skip:["2026-12-30","2027-05-19"],p:"Free",n:"Tom Graham pad"},
+ {r:"aud",t:KFREE,d:[3],s:"16:00",e:"16:50",from:"2026-10-07",to:"2027-03-03",p:"Free",n:"Kinsmen pad"},
+ {r:"lions",t:KFREE,d:[3],s:"16:00",e:"16:50",from:"2026-09-30",to:"2027-03-24",p:"Free"},
+ {r:"activa",t:KFREE,d:[4],s:"11:15",e:"12:35",from:"2026-09-10",to:"2027-06-24",skip:["2026-11-19","2026-12-24","2026-12-31","2027-03-18","2027-05-20"],p:"Free",n:"Tom Graham pad. Some other dates cancelled, see City schedule"},
+ {r:"activa",t:KFREE,d:[4],s:"15:30",e:"16:50",from:"2026-09-10",to:"2027-06-24",skip:["2026-11-19","2026-12-24","2026-12-31","2027-03-18","2027-05-20"],p:"Free",n:"PJD pad. Some other dates cancelled, see City schedule"},
+ {r:"lions",t:KFREE,d:[4],s:"16:00",e:"16:50",from:"2026-10-01",to:"2027-03-25",skip:["2026-12-24","2026-12-31"],p:"Free"},
+ {r:"activa",t:KFREE,d:[5],s:"10:15",e:"12:05",from:"2026-09-11",to:"2027-06-25",p:"Free",n:"Tom Graham pad. Many dates cancelled, check the City schedule first"},
+ {r:"lions",t:"Family skate",d:[6],s:"14:00",e:"15:50",from:"2026-10-03",to:"2027-03-20",p:"$15.58 / family",n:"Register ahead on Active Kitchener, no drop-ins"},
+ {r:"grandriver",t:"Family skate",d:[0],s:"10:00",e:"10:50",from:"2026-10-04",to:"2027-03-21",p:"$15.58 / family",n:"Register ahead on Active Kitchener, no drop-ins"},
+ // Kitchener outdoor
+ {r:"zehr",t:"Outdoor skate",d:[0,1,2,3,4,5,6],s:"09:00",e:"22:00",from:"2026-11-15",to:"2027-03-15",p:"Free",n:"Weather dependent",
+   over:{"2026-12-25":["09:00","15:00"],"2026-12-26":["09:00","20:00"],"2026-12-31":["09:00","24:00"],"2027-01-01":["09:00","15:00"]}},
+ {r:"victoria",t:"Outdoor skate",d:[0,1,2,3,4,5,6],s:"08:00",e:"23:00",from:"2026-12-01",to:"2027-03-15",p:"Free",n:"Weather dependent"},
+ // Waterloo sponsored free skates (register up to 72 h ahead)
+ {r:"rim",t:"Free sponsored skate",dates:["2026-12-20"],s:"15:30",e:"16:20",p:"Free",n:"Register on ActiveWaterloo up to 72 hours ahead"},
+ {r:"rim",t:"Free sponsored skate",dates:["2027-01-24"],s:"13:00",e:"13:50",p:"Free",n:"Register on ActiveWaterloo up to 72 hours ahead"},
+ {r:"rim",t:"Free sponsored skate",dates:["2027-02-21"],s:"15:30",e:"16:20",p:"Free",n:"Register on ActiveWaterloo up to 72 hours ahead"},
+ // Cambridge, fall/winter 2026-27, $3.50 cash, limit 150
+ {r:"preston",t:"Public skate",d:[3],s:"16:30",e:"18:00",from:"2026-09-02",to:"2027-04-07",p:"$3.50 cash",n:"South rink"},
+ {r:"galt",t:"Public skate",d:[4],s:"16:30",e:"18:00",from:"2026-09-03",to:"2027-04-08",p:"$3.50 cash"},
+ {r:"galt",t:"Public skate",d:[0],s:"10:30",e:"12:00",from:"2026-09-13",to:"2027-04-11",p:"$3.50 cash"},
+ {r:"dickson",t:"Public skate",d:[5],s:"16:30",e:"18:00",from:"2026-10-02",to:"2027-03-05",p:"$3.50 cash"},
+ {r:"preston",t:"Public skate",d:[5],s:"17:00",e:"18:30",from:"2026-09-11",to:"2027-04-09",p:"$3.50 cash",n:"North rink"},
+ {r:"preston",t:"Public skate",d:[6],s:"12:30",e:"14:00",from:"2026-09-12",to:"2027-04-10",p:"$3.50 cash",n:"North rink"},
+ {r:"preston",t:"Public skate",d:[0],s:"13:30",e:"15:00",from:"2026-09-06",to:"2027-04-11",p:"$3.50 cash",n:"North rink"},
+ {r:"duncan",t:"Public skate",d:[6],s:"10:30",e:"12:00",from:"2026-11-14",to:"2027-03-20",p:"$3.50 cash"},
+ {r:"hespeler",t:"Public skate",d:[0],s:"14:00",e:"15:30",from:"2026-09-06",to:"2027-04-11",p:"$3.50 cash",n:"Rink 2"},
+ {r:"galt",t:"Noon skate",d:[1,2,3,4,5],s:"12:00",e:"14:00",from:"2026-09-01",to:"2027-04-09",p:"$3.50 cash",n:"Some holiday dates cancelled"},
+ {r:"preston",t:"Noon skate",d:[1,3,5],s:"12:00",e:"14:00",from:"2026-09-02",to:"2027-04-09",p:"$3.50 cash",n:"North rink"},
+ {r:"hespeler",t:"Noon skate",d:[2,4],s:"12:00",e:"14:00",from:"2026-09-01",to:"2027-04-08",p:"$3.50 cash",n:"Rink 2"},
+ {r:"preston",t:"50+ skate",d:[3],s:"11:00",e:"12:00",from:"2026-09-02",to:"2027-04-07",p:"$3.50 cash",n:"North rink"},
+ // Brantford neighbourhood-style hours for Harmony Square are not published, so no session rows.
+];
+
+const NB = {
+ Kitchener:["Admiral Park, 93 Roxborough Ave","Alpine Park, 175 Kingswood Dr","Belmont Park, 285 Belmont Ave W","Bridgeport Community Centre, 20 Tyson Dr","Centreville Chicopee Community Centre, 141 Morgan Ave","Chandler Mowat Community Centre, 222 Chandler Dr","Cherry Park, Strange St and Waverly Rd","Conway Park, Conway Dr","Country Hills Community Centre, 100 Rittenhouse Rd","Country Clair Park, 34 Country Clair St","Crosby Park, 191 Hickson Dr","Eden Oak Park, 125 Eden Oak Trail","Forest Heights Community Centre, 1700 Queens Blvd","George Lippert Park, Weber and Louisa St","Glendale Park, Rex Dr and Glen Rd","Guelph Park, Guelph St and Clifton Rd","Kiwanis Park, 1000 Kiwanis Park Dr","Lakeside Park, Lakeside Dr and Gatewood Rd","Ludolph Park, Ludolph St and Seabrook Dr","Max Becker Commons, Commonwealth St and Max Becker Dr","Mill Courtland Community Centre, 216 Mill St","Morrison Park, Morrison Rd","Pioneer Park West, 40 Green Valley Dr","Southridge Public School, 1425 Queens Blvd","Stanley Park Community Centre, 505 Franklin St N","Timberlane Park, Timberlane Cres","Weber Park, Weber and Edna","Westmount Public School, 329 Glasgow St"],
+ Waterloo:["Bluestream Park","Bolingbrooke Park","Carriage Way Park","Clair Lake Park","Conservation Meadows Park","Cornerbrook Park","Culpepper Park","Dunvegan Park","Eastbridge Green","Forwell Park","Haida Park","Joseph J Voisin Park","Laurelwood Park","Mary Allen Park","McCrae Park","Regency Park","Roselea Park","St. Moritz Park","Stillmeadow Park","Sundew Park","Thorndale Park","University Downs Park","Vermont Park","Westwind Park"],
+ Cambridge:[],
+ Brantford:["Brier Park (closed during school hours)","Cedarland (closed during school hours)","Greenbrier (closed during school hours)","James Hillier (closed during school hours)"]
+};
+const NBNOTE = {
+ Kitchener:"Volunteer-run. Status on the City's outdoor activity updates.",
+ Waterloo:"Open, closed or not reporting on the City's rink map. Rink line: 519-886-1177.",
+ Cambridge:"The City lists its outdoor rinks on its Outdoor Ice Rinks page.",
+ Brantford:"Flood Hero volunteer rinks, generally open dawn to 11 p.m. More rinks on the City's status table. Rink line: 519-759-4150."
+};
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt = t => { let [h,m]=t.split(":").map(Number); if(h===24) return "midnight"; const ap=h<12?"a.m.":"p.m."; h=h%12||12; return m?`${h}:${pad(m)} ${ap}`:`${h} ${ap}`; };
+const mins = t => { const [h,m]=t.split(":").map(Number); return h*60+m; };
+const byId = Object.fromEntries(RINKS.map(r=>[r.id,r]));
+const km = (a,b) => { const R=6371,toR=x=>x*Math.PI/180,dl=toR(b.lat-a.lat),dn=toR(b.lng-a.lng);
+  const h=Math.sin(dl/2)**2+Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+const gmap = r => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(`${r.name}, ${r.addr}, ${r.city}, ON`);
+
+let LIVE=null; // {updated, sessions, cities:Set}
+function sessionsOn(date){
+  const key=ymd(date), dow=date.getDay(), out=[];
+  if(LIVE) for(const x of LIVE.sessions){
+    if(x.start.slice(0,10)!==key || !byId[x.rink]) continue;
+    out.push({r:x.rink,t:x.type,s:x.start.slice(11,16),e:x.end.slice(11,16),p:x.price||"",n:[x.pad,x.note].filter(Boolean).join(". "),
+      rink:byId[x.rink],live:true,spots:x.spots,cap:x.capacity,cancelled:!!x.cancelled,url:x.url,register:!!x.register,title:x.title});
+  }
+  for(const x of S){
+    if(LIVE && LIVE.cities.has(byId[x.r].city) && !byId[x.r].out) continue;
+    let ok = x.dates ? x.dates.includes(key) : (x.d.includes(dow) && key>=x.from && key<=x.to && !(x.skip||[]).includes(key));
+    if(!ok) continue;
+    const o = x.over && x.over[key];
+    out.push({...x, s:o?o[0]:x.s, e:o?o[1]:x.e, rink:byId[x.r]});
+  }
+  return out;
+}
+
+/* ---------- State ---------- */
+const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
+const today = new Date(); today.setHours(0,0,0,0);
+const st = { day:0, cities:new Set(store.get("skatekw-cities",[])), act:"", where:"", near:"", origin:null,
+  saved:new Set(store.get("skatekw-saved",[])) };
+
+/* ---------- Day picker ---------- */
+function drawDays(){
+  $("days").innerHTML = Array.from({length:7},(_,i)=>{
+    const d=new Date(today); d.setDate(d.getDate()+i);
+    const lab = i===0?"Today":i===1?"Tomorrow":DN[d.getDay()];
+    return `<button type="button" data-i="${i}" aria-pressed="${st.day===i}"><b>${lab}</b><span>${MN[d.getMonth()]} ${d.getDate()}</span></button>`;
+  }).join("");
+}
+$("days").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; st.day=+b.dataset.i; drawDays(); render();});
+
+/* ---------- Filters ---------- */
+$("cities").innerHTML = Object.keys(CITY).map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${st.cities.has(c)}">${c}</button>`).join("");
+$("cities").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; const c=b.dataset.c;
+  st.cities.has(c)?st.cities.delete(c):st.cities.add(c); b.setAttribute("aria-pressed",st.cities.has(c)); store.set("skatekw-cities",[...st.cities]); render();});
+function drawTypes(){
+  const TYPES = [...new Set([...S.map(x=>x.t),...(LIVE?LIVE.sessions.map(x=>x.type):[])])].sort();
+  $("act").innerHTML = `<option value="">All activities</option><option value="free">Free only</option><option value="open">Spots open</option>`+TYPES.map(t=>`<option${t===st.act?" selected":""}>${esc(t)}</option>`).join("");
+}
+drawTypes();
+$("act").onchange = e=>{st.act=e.target.value; render();};
+$("where").onchange = e=>{st.where=e.target.value; render();};
+$("near").onchange = e=>{
+  st.near=e.target.value;
+  if(st.near==="me"){
+    if(!navigator.geolocation){ note("Location isn't available here, so pick a nearby downtown instead."); return; }
+    navigator.geolocation.getCurrentPosition(
+      p=>{st.origin={lat:p.coords.latitude,lng:p.coords.longitude}; render();},
+      ()=>{ st.origin=null; note("We couldn't get your location. Pick a nearby downtown from the same menu instead."); render(); },
+      {timeout:8000});
+  } else { st.origin = st.near ? CITY[st.near] : null; render(); }
+};
+let noteMsg="";
+function note(m){noteMsg=m; render();}
+
+const passCity = r => !st.cities.size || st.cities.has(r.city);
+const passWhere = r => !st.where || (st.where==="out")===r.out;
+
+/* ---------- Rendering ---------- */
+function rowHTML(x, date){
+  const r=x.rink, isToday=st.day===0, now=new Date(), nm=now.getHours()*60+now.getMinutes();
+  const live = isToday && nm>=mins(x.s) && nm<mins(x.e), past = isToday && nm>=mins(x.e);
+  const dist = st.origin ? `<span>${km(st.origin,r).toFixed(1)} km</span>` : "";
+  const free = /free/i.test(x.p);
+  return `<div class="row${past||x.cancelled?" past":""}" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}, ${fmt(x.s)}">
+    <div class="time">${fmt(x.s)}<small>to ${fmt(x.e)}</small></div>
+    <div><h3>${esc(r.name)}</h3>
+      <div class="meta"><span class="tag${free?" free":""}">${esc(x.t)}</span>${live?'<span class="tag now">On now</span>':""}${past?'<span class="tag past">Done for today</span>':""}${x.cancelled?'<span class="tag full">Cancelled</span>':""}${x.spots===0?'<span class="tag full">Full</span>':x.spots!=null?`<span class="tag spots">${x.spots} of ${x.cap} spots left</span>`:""}${x.register&&!x.cancelled?'<span class="tag">Register ahead</span>':""}<span>${esc(r.city)}</span><span>${esc(x.p)}</span>${dist}${x.n?`<span>${esc(x.n)}</span>`:""}</div></div>
+    <button type="button" class="star" data-save="${r.id}" aria-pressed="${st.saved.has(r.id)}" aria-label="Save ${esc(r.name)}">${st.saved.has(r.id)?"♥":"♡"}</button>
+  </div>`;
+}
+
+function render(){
+  const date=new Date(today); date.setDate(date.getDate()+st.day);
+  let list = sessionsOn(date).filter(x=>passCity(x.rink)&&passWhere(x.rink)&&(!st.act||(st.act==="free"?/free/i.test(x.p):st.act==="open"?!x.cancelled&&x.spots!==0:x.t===st.act)));
+  if(st.origin) list.sort((a,b)=>km(st.origin,a.rink)-km(st.origin,b.rink)||mins(a.s)-mins(b.s));
+  else list.sort((a,b)=>mins(a.s)-mins(b.s)||a.rink.name.localeCompare(b.rink.name));
+  const k=ymd(date), md=date.getMonth()*100+date.getDate();
+  const hol = (md>=1124||md<=1)? `<div class="note">Holiday week: arenas often change or cancel sessions between Christmas Eve and New Year's Day. The cancellations each City has posted are already taken out here, but confirm before you go.</div>`:"";
+  $("holiday").innerHTML = (noteMsg?`<div class="note">${esc(noteMsg)}</div>`:"")+hol;
+  noteMsg="";
+  $("count").textContent = `${list.length} session${list.length===1?"":"s"} on ${DL[date.getDay()]}, ${MN[date.getMonth()]} ${date.getDate()}`;
+  $("list").innerHTML = list.length ? list.map(x=>rowHTML(x,date)).join("") : `<div class="empty">No drop-in sessions match. Try another day or clear a filter.</div>`;
+  const liveR = new Set(LIVE?LIVE.sessions.map(x=>x.rink):[]);
+  const also = RINKS.filter(r=>r.noTimes&&!liveR.has(r.id)&&passCity(r)&&passWhere(r));
+  $("livebar").className = "live"+(LIVE?"":" off");
+  $("livebar").innerHTML = LIVE ? `<i></i>Live from the City booking systems · updated ${ago(LIVE.updated)}` : `<i></i>Showing the posted season schedule`;
+  $("also").innerHTML = also.map(r=>`<button type="button" data-r="${r.id}"><b>${esc(r.name)}</b><span>${esc(r.city)} · ${r.out?"Outdoor":"Indoor"}</span></button>`).join("") || `<p class="count">Nothing else for these filters.</p>`;
+  drawMap(date); drawSaved(date);
+  listRows = list.map(x=>({Time:`${fmt(x.s)} to ${fmt(x.e)}`,Rink:x.rink.name,City:x.rink.city,Activity:x.t,Price:x.p,Spots:x.cancelled?"Cancelled":x.spots!=null?`${x.spots} of ${x.cap}`:"",Notes:x.n||""}));
+}
+let listRows=[];
+addEventListener("claude:export",e=>e.detail.setRows("#list",listRows));
+
+function drawSaved(date){
+  const rs = RINKS.filter(r=>st.saved.has(r.id));
+  if(!rs.length){ $("savedlist").innerHTML=`<div class="empty">Nothing saved yet. Tap ♡ on a rink to add it.</div>`; return; }
+  const ses = sessionsOn(date);
+  $("savedlist").innerHTML = rs.map(r=>{
+    const mine = ses.filter(x=>x.r===r.id).sort((a,b)=>mins(a.s)-mins(b.s));
+    const when = mine.length ? mine.map(x=>`${fmt(x.s)}–${fmt(x.e)} ${esc(x.t)}`).join(" · ") : (r.noTimes?"Times on the City's calendar":"No sessions this day");
+    return `<div class="row" data-r="${r.id}" tabindex="0" role="button"><div class="time">${mine.length?fmt(mine[0].s):"—"}<small>${DN[date.getDay()]}</small></div>
+      <div><h3>${esc(r.name)}</h3><div class="meta"><span>${esc(r.city)}</span><span>${when}</span></div></div>
+      <button type="button" class="star" data-save="${r.id}" aria-pressed="true" aria-label="Remove ${esc(r.name)}">♥</button></div>`;
+  }).join("");
+}
+
+/* ---------- Map (drawn locally, no tiles) ---------- */
+function drawMap(date){
+  const box=$("mapbox"), W=Math.max(320,box.clientWidth||900), H=Math.round(W*(W<600?1.35:.72));
+  const lat0=43.12,lat1=43.535,lng0=-80.57,lng1=-80.24, padd=28;
+  const sx = lng=>padd+(lng-lng0)/(lng1-lng0)*(W-2*padd), sy = lat=>padd+(lat1-lat)/(lat1-lat0)*(H-2*padd);
+  const active = new Set(sessionsOn(date).map(x=>x.r));
+  const pins = RINKS.filter(r=>passCity(r)&&passWhere(r)).map(r=>{
+    const x=sx(r.lng), y=sy(r.lat), fill = active.has(r.id)?"#ffd23f":(r.out?"#ff2e7e":"#06222e");
+    const right = x < W*0.7;
+    return `<g class="pin" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}"><circle cx="${x}" cy="${y}" r="${active.has(r.id)?9:7}" fill="${fill}"/>${W>=560?`<text x="${right?x+12:x-12}" y="${y+4}" text-anchor="${right?"start":"end"}">${esc(r.name)}</text>`:""}</g>`;
+  }).join("");
+  const labs = Object.entries(CITY).map(([n,c])=>`<text class="citylab" x="${sx(c.lng)}" y="${sy(c.lat)-(n==="Waterloo"?36:n==="Kitchener"?-44:30)}" text-anchor="middle">${n}</text>`).join("");
+  // Highway 401 as a rough guide line
+  const hwy = [[-80.57,43.405],[-80.46,43.408],[-80.38,43.405],[-80.32,43.415],[-80.24,43.43]].map((p,i)=>`${i?"L":"M"}${sx(p[0])} ${sy(p[1])}`).join("");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of rinks">
+    <path d="${hwy}" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+    <text x="${sx(-80.55)}" y="${sy(43.405)-8}" style="font:600 11px Inter;fill:var(--soft)">Hwy 401</text>
+    ${labs}${pins}</svg>`;
+}
+let rz; new ResizeObserver(()=>{clearTimeout(rz); rz=setTimeout(()=>{ if(!$("mapv").hidden){const d=new Date(today); d.setDate(d.getDate()+st.day); drawMap(d);} },120)}).observe(document.body);
+
+/* ---------- Rink detail ---------- */
+function openRink(id){
+  const r=byId[id], c=CITY[r.city];
+  const weekly = S.filter(x=>x.r===id);
+  const byDay = DL.map((_,d)=>weekly.filter(x=>x.d&&x.d.includes(d)).sort((a,b)=>mins(a.s)-mins(b.s)));
+  const order=[1,2,3,4,5,6,0];
+  const wk = weekly.some(x=>x.d) ? `<h3 style="margin-top:14px">Weekly schedule</h3><div class="wk">`+order.map(d=>`<div><b>${DN[d]}</b><span>${byDay[d].length?byDay[d].map(x=>`${fmt(x.s)}–${fmt(x.e)} ${esc(x.t)}${x.n?` <small style="color:var(--soft)">(${esc(x.n)})</small>`:""}`).join("<br>"):"<span style='color:var(--soft)'>No drop-in</span>"}</span></div>`).join("")+`</div>` : "";
+  const one = weekly.filter(x=>x.dates).map(x=>`<li>${x.dates.map(k=>{const [y,m,d]=k.split("-").map(Number);const dt=new Date(y,m-1,d);return `${DN[dt.getDay()]} ${MN[m-1]} ${d}`}).join(", ")}, ${fmt(x.s)}–${fmt(x.e)}: ${esc(x.t)}</li>`).join("");
+  const sched = r.link || (r.out?c.outdoor:c.sched);
+  const up = LIVE ? LIVE.sessions.filter(x=>x.rink===id && x.end.slice(0,10)>=ymd(today)).slice(0,30) : [];
+  const upH = up.length ? `<h3 style="margin-top:14px">Coming up</h3><div class="wk">`+up.map(x=>{const [y,m,d]=x.start.slice(0,10).split("-").map(Number),dt=new Date(y,m-1,d);
+    const sp = x.cancelled?" · <b style='color:var(--hotink)'>Cancelled</b>":x.spots===0?" · <b style='color:var(--hotink)'>Full</b>":x.spots!=null?` · ${x.spots} of ${x.capacity} spots left`:"";
+    return `<div><b>${DN[dt.getDay()]} ${d}</b><span>${fmt(x.start.slice(11,16))}–${fmt(x.end.slice(11,16))} ${esc(x.type)}${sp}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${x.register?"Register":"Details"}</a>`:""}</span></div>`}).join("")+`</div>` : "";
+  $("dcontent").innerHTML = `<div class="dhead"><h2 id="dtitle">${esc(r.name)}</h2><p>${esc(r.addr)}, ${esc(r.city)} · ${r.out?"Outdoor rink":"Indoor arena"}</p>
+    <button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dbody">
+      ${r.info?`<p style="margin-top:0">${esc(r.info)}</p>`:""}
+      ${r.noTimes&&!up.length?`<p class="note">This City posts session times only on its booking calendar, so check there for today's times.</p>`:""}
+      ${one?`<h3>Special skates</h3><ul>${one}</ul>`:""}
+      ${upH || wk}
+      <div class="links"><a class="btn" href="${gmap(r)}" target="_blank" rel="noopener">Directions</a><a class="btn alt" href="${sched}" target="_blank" rel="noopener">City schedule</a>
+      <button type="button" class="btn alt" data-save="${r.id}" aria-pressed="${st.saved.has(r.id)}">${st.saved.has(r.id)?"♥ Saved":"♡ Save"}</button></div>
+    </div>`;
+  const dlg=$("dlg"); if(!dlg.open) dlg.showModal();
+}
+$("dlg").addEventListener("click",e=>{ if(e.target===e.currentTarget||e.target.closest("[data-close]")) e.currentTarget.close(); });
+
+/* ---------- Global clicks ---------- */
+document.addEventListener("click",e=>{
+  const sv=e.target.closest("[data-save]");
+  if(sv){ e.stopPropagation(); const id=sv.dataset.save; st.saved.has(id)?st.saved.delete(id):st.saved.add(id); store.set("skatekw-saved",[...st.saved]); render(); if($("dlg").open) openRink(id); return; }
+  const r=e.target.closest("[data-r]"); if(r && !e.target.closest("dialog")) openRink(r.dataset.r);
+});
+document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-r][tabindex]")){ e.preventDefault(); openRink(e.target.dataset.r);} });
+
+/* ---------- Static lists ---------- */
+$("atoz").innerHTML = [...RINKS].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<tr><td><a href="#" data-r="${r.id}">${esc(r.name)}</a></td><td>${esc(r.city)}</td><td>${r.out?"Outdoor":"Indoor"}</td><td>${esc(r.addr)}</td></tr>`).join("");
+document.addEventListener("click",e=>{ if(e.target.matches("a[data-r]")) e.preventDefault(); },true);
+$("nb").innerHTML = Object.entries(NB).map(([c,l])=>`<div><h3>${c}</h3><p class="count" style="margin:0 0 6px">${esc(NBNOTE[c])} <a href="${CITY[c].outdoor}" target="_blank" rel="noopener">Status page</a></p>${l.length?`<ul>${l.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}</div>`).join("");
+
+/* ---------- Views ---------- */
+function route(){
+  const h=location.hash.slice(1); const v = h==="map"?"map":h==="saved"?"saved":"rinks";
+  $("rinksv").hidden = v!=="rinks"; $("mapv").hidden = v!=="map"; $("savedv").hidden = v!=="saved";
+  document.querySelectorAll("nav a").forEach(a=>{ if(a.dataset.v===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if(v!=="rinks"){ const d=new Date(today); d.setDate(d.getDate()+st.day); drawMap(d); drawSaved(d); }
+  if(["all","neighbourhood","faq"].includes(h)) $(h)?.scrollIntoView();
+}
+addEventListener("hashchange",route);
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);return m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;}
+async function loadLive(){
+  try{
+    const r=await fetch("data/live.json",{cache:"no-store"}); if(!r.ok) return;
+    const j=await r.json(); if(!Array.isArray(j.sessions)) return;
+    LIVE={updated:j.updated,sessions:j.sessions,cities:new Set(j.sources.filter(s=>s.ok).map(s=>s.city))};
+    drawTypes(); render(); route();
+  }catch(e){}
+}
+drawDays(); render(); route(); loadLive();
+setInterval(loadLive,10*60000);
+setInterval(()=>{ if(st.day===0) render(); },60000);
+}
+</script>
+</body>
+</html>
