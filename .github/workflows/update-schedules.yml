@@ -1,17 +1,15 @@
 name: Update skating schedules
 
+# GitHub runs scheduled workflows late (often hours late), so instead of one quick run every
+# 30 minutes, each run stays up for about 5.5 hours and refreshes the schedule every 30 minutes.
+# The hourly schedule just makes sure a new run is waiting when the current one finishes.
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 minutes (GitHub may run it a few minutes late)
+    - cron: "7 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore: ["data/live.json"]
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: update-schedules
@@ -20,28 +18,25 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Read the cities' calendars
-        run: node scraper/scrape.mjs
-      - name: Save the new schedule
+      - name: Refresh every 30 minutes
         run: |
           git config user.name "skatekw-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/live.json
-          git diff --cached --quiet || git commit -m "Update live schedules"
-          git push
-      # Deploy steps keep going quietly until GitHub Pages is switched on in Settings > Pages.
-      - uses: actions/configure-pages@v5
-        continue-on-error: true
-        id: pages
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.pages.outcome == 'success'
-        with:
-          path: .
-      - id: deploy
-        if: steps.pages.outcome == 'success'
-        uses: actions/deploy-pages@v4
+          end=$(( $(date +%s) + 330*60 ))
+          while :; do
+            git pull -q --rebase origin main || true
+            node scraper/scrape.mjs || echo "::warning::Schedule read failed, will try again"
+            git add data/live.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Update live schedules"
+              git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; } || echo "::warning::Push failed"
+            fi
+            [ $(( $(date +%s) + 30*60 )) -lt $end ] || break
+            sleep 1800
+          done

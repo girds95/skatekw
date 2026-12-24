@@ -590,8 +590,11 @@ function shortDate(iso){const d=new Date(iso);return `${MN[d.getMonth()]} ${d.ge
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);return m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;}
 async function loadLive(){
   try{
-    const r=await fetch("data/live.json",{cache:"no-store"}); if(!r.ok) return;
-    const j=await r.json(); if(!Array.isArray(j.sessions)) return;
+    // The updater commits fresh data every 30 minutes; the repo copy is newer than this site's own copy between deploys.
+    const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+    const all=(await Promise.all([get("https://raw.githubusercontent.com/girds95/skatekw/main/data/live.json"),get("data/live.json")])).filter(j=>j&&Array.isArray(j.sessions));
+    if(!all.length) return;
+    const j=all.sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0];
     LIVE={updated:j.updated,sessions:j.sessions,cities:new Set(j.sources.filter(s=>s.ok).map(s=>s.city))};
     drawTypes(); render(); route();
   }catch(e){}

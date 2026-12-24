@@ -83,8 +83,10 @@ async function anActivities(org, keyword) {
 const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
 const MONTHS = { jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12 };
 function parseAnActivity(i) {
-  // date_range like "December 22, 2026"; time_range like "11:00 AM - 1:50 PM" or "Noon - 12:50 PM"
-  const dm = /([A-Za-z]+)\s+(\d+),\s*(\d{4})$/.exec((i.date_range || "").trim());
+  // date_range must be one day, like "December 22, 2026". Season ranges ("Jan 5, 2027 to Mar 23, 2027") carry
+  // season-wide spot counts, so they are skipped; the drop-in calendar already lists those sessions.
+  // time_range like "11:00 AM - 1:50 PM" or "Noon - 12:50 PM"
+  const dm = /^([A-Za-z]+)\s+(\d+),\s*(\d{4})$/.exec((i.date_range || "").trim());
   const tm = /^(.+?)\s*-\s*(.+)$/.exec((i.time_range || "").trim());
   if (!dm || !tm) return null; // multi-day courses are skipped
   const ymd = `${dm[3]}-${String(MONTHS[dm[1].slice(0, 3).toLowerCase()]).padStart(2, "0")}-${dm[2].padStart(2, "0")}`;
